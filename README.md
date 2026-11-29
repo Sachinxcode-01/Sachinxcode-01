@@ -33,7 +33,11 @@
   </a>
   &nbsp;
   <a href="#telemetry">
-    <img src="https://img.shields.io/badge/Daily_Streak-111_Days_🔥-0A101F?style=for-the-badge&logo=github&logoColor=10B981&labelColor=0A101F" alt="111 Days Daily Streak" />
+    <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fstreak-stats.demolab.com%2F%3Fuser%3DSachinxcode-01%26type%3Djson%26timezone%3DAsia%2FKolkata&query=%24.currentStreak.length&suffix=+Days+%F0%9F%94%A5&style=for-the-badge&label=Daily+Streak&color=0A101F&labelColor=0A101F&logo=github&logoColor=10B981" alt="Dynamic Daily Streak" />
+  </a>
+  &nbsp;
+  <a href="https://github.com/Sachinxcode-01?tab=repositories&sort=stargazers">
+    <img src="https://img.shields.io/github/stars/Sachinxcode-01?style=for-the-badge&logo=github&logoColor=F59E0B&color=0A101F&labelColor=0A101F&label=Total%20Stars" alt="Total Stars" />
   </a>
   &nbsp;
   <a href="mailto:kalinganavarsachin@gmail.com">
@@ -452,8 +456,9 @@ Building scalable, production-grade applications with real-time AI and fluid int
 
 ```bash
 $ git telemetry --analytics --rhythm
-• Active Daily Streak        :: 111 Days Unbroken Shipping (Jul 25, 2026 – Nov 12, 2026)
-• Annual Contribution Count  :: 1,500 Verified GitHub Contributions (1.5k+ All-Time)
+• Active Daily Streak        :: 127+ Days Continuous Shipping (Jul 25, 2026 – Present)
+• Total Stars Achieved       :: 136 Stars Earned Across 31 Repositories
+• Annual Contribution Count  :: 1,673+ Verified GitHub Contributions (1.6k+ All-Time)
 • Automated Deployment Pulse :: CI/CD pipelines validating test suites & live deployments on Vercel
 • Code Quality Standard      :: Modular architecture, type safety, sub-200ms latency targets & 0-warning builds
 ```
@@ -477,14 +482,14 @@ $ git telemetry --analytics --rhythm
   <tr>
     <td width="50%" valign="middle" align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats-sigma-rosy-28.vercel.app/api?username=Sachinxcode-01&show_icons=true&count_private=true&include_all_commits=true&hide_border=true&rank_icon=github&title_color=22D3EE&icon_color=A78BFA&text_color=94A3B8&bg_color=0A101F" />
-        <img width="100%" src="https://github-readme-stats-sigma-rosy-28.vercel.app/api?username=Sachinxcode-01&show_icons=true&count_private=true&include_all_commits=true&hide_border=true&rank_icon=github&title_color=0891B2&icon_color=7C3AED&text_color=334155&bg_color=FFFFFF" alt="Sachin's GitHub stats" />
+        <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=Sachinxcode-01&show_icons=true&count_private=true&include_all_commits=true&hide_border=true&rank_icon=github&title_color=22D3EE&icon_color=A78BFA&text_color=94A3B8&bg_color=0A101F" />
+        <img width="100%" src="https://github-readme-stats.vercel.app/api?username=Sachinxcode-01&show_icons=true&count_private=true&include_all_commits=true&hide_border=true&rank_icon=github&title_color=0891B2&icon_color=7C3AED&text_color=334155&bg_color=FFFFFF" alt="Sachin's GitHub stats" />
       </picture>
     </td>
     <td width="50%" valign="middle" align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats-sigma-rosy-28.vercel.app/api/top-langs/?username=Sachinxcode-01&layout=donut&langs_count=8&hide_border=true&title_color=22D3EE&text_color=94A3B8&bg_color=0A101F" />
-        <img width="100%" src="https://github-readme-stats-sigma-rosy-28.vercel.app/api/top-langs/?username=Sachinxcode-01&layout=donut&langs_count=8&hide_border=true&title_color=0891B2&text_color=334155&bg_color=FFFFFF" alt="Top languages" />
+        <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=Sachinxcode-01&layout=donut&langs_count=8&hide_border=true&title_color=22D3EE&text_color=94A3B8&bg_color=0A101F" />
+        <img width="100%" src="https://github-readme-stats.vercel.app/api/top-langs/?username=Sachinxcode-01&layout=donut&langs_count=8&hide_border=true&title_color=0891B2&text_color=334155&bg_color=FFFFFF" alt="Top languages" />
       </picture>
     </td>
   </tr>
