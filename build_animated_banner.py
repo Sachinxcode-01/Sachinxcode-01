@@ -9,11 +9,11 @@ import matplotlib.path as mpath
 import matplotlib.patches as mpatches
 import matplotlib.pyplot as plt
 
+
 def get_segmented_mask(rgb_arr, threshold=35.0):
-    top_corners = np.concatenate([
-        rgb_arr[:30, :40].reshape(-1, 3),
-        rgb_arr[:30, -40:].reshape(-1, 3)
-    ], axis=0)
+    top_corners = np.concatenate(
+        [rgb_arr[:30, :40].reshape(-1, 3), rgb_arr[:30, -40:].reshape(-1, 3)], axis=0
+    )
     bg_color = np.median(top_corners, axis=0)
     dist = np.linalg.norm(rgb_arr - bg_color, axis=-1)
     fg_mask = dist > threshold
@@ -27,8 +27,9 @@ def get_segmented_mask(rgb_arr, threshold=35.0):
     labeled, num_features = ndimage.label(fg_filled, structure=structure)
     sizes = ndimage.sum(fg_filled, labeled, range(num_features + 1))
     largest_label = np.argmax(sizes[1:]) + 1
-    mask = (labeled == largest_label)
+    mask = labeled == largest_label
     return mask
+
 
 def serpentine_dither(gray_arr, mask=None):
     h, w = gray_arr.shape
@@ -70,6 +71,7 @@ def serpentine_dither(gray_arr, mask=None):
                         arr[ny, nx2] += err * (1.0 / 16.0)
     return out
 
+
 def get_runs_from_bitmap(bitmap):
     h, w = bitmap.shape
     runs = []
@@ -86,9 +88,11 @@ def get_runs_from_bitmap(bitmap):
             runs.append((start_x, y, length))
     return runs
 
+
 def runs_to_svg_path(runs):
     cmds = [f"M{x} {y}h{length}v1h-{length}z" for (x, y, length) in runs]
     return "".join(cmds)
+
 
 GITHUB_PATH_D = (
     "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385"
@@ -123,25 +127,26 @@ PYTHON_PATH_D = (
 
 DART_PATHS_D = [
     # Left wing fold
-    'M29.64,108.94L6.36,85.66c-2.76-2.84-4.48-6.84-4.48-10.75c0-1.81,1.02-4.64,1.79-6.27l21.49-44.77L29.64,108.94z',
+    "M29.64,108.94L6.36,85.66c-2.76-2.84-4.48-6.84-4.48-10.75c0-1.81,1.02-4.64,1.79-6.27l21.49-44.77L29.64,108.94z",
     # Top flap fold
-    'M109.34,28.35L86.06,5.07c-2.03-2.04-6.27-4.48-9.85-4.48c-3.08,0-6.1,0.62-8.06,1.79L25.17,23.87L109.34,28.35z',
+    "M109.34,28.35L86.06,5.07c-2.03-2.04-6.27-4.48-9.85-4.48c-3.08,0-6.1,0.62-8.06,1.79L25.17,23.87L109.34,28.35z",
     # Bottom tail
-    'M57.4 136.7 L113.82 136.7 L113.82 112.52 L71.73 99.09 L33.23 112.52 Z',
+    "M57.4 136.7 L113.82 136.7 L113.82 112.52 L71.73 99.09 L33.23 112.52 Z",
     # Front center-left body fold
-    'M25.17,96.41c0,7.18,0.9,8.95,4.48,12.54l3.58,3.58h80.59l-39.4-44.77L25.17,23.88V96.41z',
+    "M25.17,96.41c0,7.18,0.9,8.95,4.48,12.54l3.58,3.58h80.59l-39.4-44.77L25.17,23.88V96.41z",
     # Back center-right body fold
-    'M96.8,23.87H25.16l88.65,88.65h24.18V57l-28.65-28.65C105.32,24.31,101.74,23.87,96.8,23.87z'
+    "M96.8,23.87H25.16l88.65,88.65h24.18V57l-28.65-28.65C105.32,24.31,101.74,23.87,96.8,23.87z",
 ]
 
+
 def parse_svg_path(d):
-    tokens = re.findall(r'([A-Za-z]|[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?)', d)
+    tokens = re.findall(r"([A-Za-z]|[-+]?(?:\d*\.\d+|\d+)(?:[eE][-+]?\d+)?)", d)
     vertices = []
     codes = []
     i = 0
     cur_x, cur_y = 0.0, 0.0
     start_x, start_y = 0.0, 0.0
-    last_cmd = ''
+    last_cmd = ""
 
     while i < len(tokens):
         t = tokens[i]
@@ -149,75 +154,75 @@ def parse_svg_path(d):
             cmd = t
             i += 1
         else:
-            if last_cmd in 'Mm':
-                cmd = 'L' if last_cmd == 'M' else 'l'
+            if last_cmd in "Mm":
+                cmd = "L" if last_cmd == "M" else "l"
             else:
                 cmd = last_cmd
 
         last_cmd = cmd
 
-        if cmd == 'M':
-            cur_x, cur_y = float(tokens[i]), float(tokens[i+1])
+        if cmd == "M":
+            cur_x, cur_y = float(tokens[i]), float(tokens[i + 1])
             start_x, start_y = cur_x, cur_y
             vertices.append((cur_x, cur_y))
             codes.append(mpath.Path.MOVETO)
             i += 2
-        elif cmd == 'm':
+        elif cmd == "m":
             cur_x += float(tokens[i])
-            cur_y += float(tokens[i+1])
+            cur_y += float(tokens[i + 1])
             start_x, start_y = cur_x, cur_y
             vertices.append((cur_x, cur_y))
             codes.append(mpath.Path.MOVETO)
             i += 2
-        elif cmd == 'L':
-            cur_x, cur_y = float(tokens[i]), float(tokens[i+1])
+        elif cmd == "L":
+            cur_x, cur_y = float(tokens[i]), float(tokens[i + 1])
             vertices.append((cur_x, cur_y))
             codes.append(mpath.Path.LINETO)
             i += 2
-        elif cmd == 'l':
+        elif cmd == "l":
             cur_x += float(tokens[i])
-            cur_y += float(tokens[i+1])
+            cur_y += float(tokens[i + 1])
             vertices.append((cur_x, cur_y))
             codes.append(mpath.Path.LINETO)
             i += 2
-        elif cmd == 'H':
+        elif cmd == "H":
             cur_x = float(tokens[i])
             vertices.append((cur_x, cur_y))
             codes.append(mpath.Path.LINETO)
             i += 1
-        elif cmd == 'h':
+        elif cmd == "h":
             cur_x += float(tokens[i])
             vertices.append((cur_x, cur_y))
             codes.append(mpath.Path.LINETO)
             i += 1
-        elif cmd == 'V':
+        elif cmd == "V":
             cur_y = float(tokens[i])
             vertices.append((cur_x, cur_y))
             codes.append(mpath.Path.LINETO)
             i += 1
-        elif cmd == 'v':
+        elif cmd == "v":
             cur_y += float(tokens[i])
             vertices.append((cur_x, cur_y))
             codes.append(mpath.Path.LINETO)
             i += 1
-        elif cmd == 'C':
-            x1, y1 = float(tokens[i]), float(tokens[i+1])
-            x2, y2 = float(tokens[i+2]), float(tokens[i+3])
-            cur_x, cur_y = float(tokens[i+4]), float(tokens[i+5])
+        elif cmd == "C":
+            x1, y1 = float(tokens[i]), float(tokens[i + 1])
+            x2, y2 = float(tokens[i + 2]), float(tokens[i + 3])
+            cur_x, cur_y = float(tokens[i + 4]), float(tokens[i + 5])
             vertices.extend([(x1, y1), (x2, y2), (cur_x, cur_y)])
             codes.extend([mpath.Path.CURVE4, mpath.Path.CURVE4, mpath.Path.CURVE4])
             i += 6
-        elif cmd == 'c':
+        elif cmd == "c":
             x1 = cur_x + float(tokens[i])
-            y1 = cur_y + float(tokens[i+1])
-            x2 = cur_x + float(tokens[i+2])
-            y2 = cur_y + float(tokens[i+3])
-            cur_x += float(tokens[i+4])
-            cur_y += float(tokens[i+5])
+            y1 = cur_y + float(tokens[i + 1])
+            x2 = cur_x + float(tokens[i + 2])
+            y2 = cur_y + float(tokens[i + 3])
+            cur_x += float(tokens[i + 4])
+            cur_y += float(tokens[i + 5])
             vertices.extend([(x1, y1), (x2, y2), (cur_x, cur_y)])
             codes.extend([mpath.Path.CURVE4, mpath.Path.CURVE4, mpath.Path.CURVE4])
             i += 6
-        elif cmd in 'Zz':
+        elif cmd in "Zz":
             cur_x, cur_y = start_x, start_y
             vertices.append((cur_x, cur_y))
             codes.append(mpath.Path.CLOSEPOLY)
@@ -225,6 +230,7 @@ def parse_svg_path(d):
             i += 1
 
     return mpath.Path(vertices, codes)
+
 
 def sample_mask_points(mask, n_pts=900, edge_ratio=0.36, seed=42):
     np.random.seed(seed)
@@ -261,7 +267,11 @@ def sample_mask_points(mask, n_pts=900, edge_ratio=0.36, seed=42):
     int_pts_list = []
     for x, y in zip(gx, gy):
         ix, iy = int(round(x)), int(round(y))
-        if 0 <= iy < mask.shape[0] and 0 <= ix < mask.shape[1] and interior_mask[iy, ix]:
+        if (
+            0 <= iy < mask.shape[0]
+            and 0 <= ix < mask.shape[1]
+            and interior_mask[iy, ix]
+        ):
             int_pts_list.append([x, y])
 
     int_pts = np.array(int_pts_list, dtype=np.float32)
@@ -271,17 +281,20 @@ def sample_mask_points(mask, n_pts=900, edge_ratio=0.36, seed=42):
     else:
         shortage = n_int - len(int_pts)
         unused_idx = np.random.choice(len(int_xs), shortage, replace=False)
-        supp = np.column_stack([int_xs[unused_idx], int_ys[unused_idx]]).astype(np.float32)
+        supp = np.column_stack([int_xs[unused_idx], int_ys[unused_idx]]).astype(
+            np.float32
+        )
         int_pts = np.vstack([int_pts, supp]) if len(int_pts) > 0 else supp
 
     pts = np.vstack([edge_pts.astype(np.float32), int_pts])
     return pts
 
+
 # 3 Logos generators (Authentic Official Geometry & Perfect Sampling)
 def generate_python_points(size=(300, 340), n_pts=900):
     fig, ax = plt.subplots(figsize=(size[0] / 100.0, size[1] / 100.0), dpi=100)
-    fig.patch.set_facecolor('black')
-    ax.set_facecolor('black')
+    fig.patch.set_facecolor("black")
+    ax.set_facecolor("black")
 
     path = parse_svg_path(PYTHON_PATH_D)
     scale = 0.64
@@ -294,12 +307,14 @@ def generate_python_points(size=(300, 340), n_pts=900):
     verts[:, 1] = (verts[:, 1] - 12.0) * pixel_scale + cy
 
     transformed_path = type(path)(verts, path.codes)
-    patch = mpatches.PathPatch(transformed_path, facecolor='white', edgecolor='white', lw=0.6)
+    patch = mpatches.PathPatch(
+        transformed_path, facecolor="white", edgecolor="white", lw=0.6
+    )
     ax.add_patch(patch)
 
     ax.set_xlim(0, size[0])
     ax.set_ylim(size[1], 0)
-    ax.axis('off')
+    ax.axis("off")
     plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
     fig.canvas.draw()
     rgba = np.asarray(fig.canvas.buffer_rgba())
@@ -308,10 +323,11 @@ def generate_python_points(size=(300, 340), n_pts=900):
     py_mask = rgba[:, :, 0] > 128
     return sample_mask_points(py_mask, n_pts=n_pts, edge_ratio=0.38, seed=42)
 
+
 def generate_dart_points(size=(300, 340), n_pts=900):
     fig, ax = plt.subplots(figsize=(size[0] / 100.0, size[1] / 100.0), dpi=100)
-    fig.patch.set_facecolor('black')
-    ax.set_facecolor('black')
+    fig.patch.set_facecolor("black")
+    ax.set_facecolor("black")
 
     scale = 188.0 / 136.11
     cx, cy = size[0] / 2.0, size[1] / 2.0
@@ -323,12 +339,14 @@ def generate_dart_points(size=(300, 340), n_pts=900):
         verts[:, 0] = (verts[:, 0] - ox) * scale + cx
         verts[:, 1] = (verts[:, 1] - oy) * scale + cy
         trans_path = mpath.Path(verts, p.codes)
-        patch = mpatches.PathPatch(trans_path, facecolor='white', edgecolor='black', lw=3.2)
+        patch = mpatches.PathPatch(
+            trans_path, facecolor="white", edgecolor="black", lw=3.2
+        )
         ax.add_patch(patch)
 
     ax.set_xlim(0, size[0])
     ax.set_ylim(size[1], 0)
-    ax.axis('off')
+    ax.axis("off")
     plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
     fig.canvas.draw()
     rgba = np.asarray(fig.canvas.buffer_rgba())
@@ -337,8 +355,9 @@ def generate_dart_points(size=(300, 340), n_pts=900):
     dart_mask = rgba[:, :, 0] > 128
     return sample_mask_points(dart_mask, n_pts=n_pts, edge_ratio=0.38, seed=42)
 
+
 def generate_typescript_points(size=(300, 340), n_pts=900):
-    im = Image.new('L', size, 0)
+    im = Image.new("L", size, 0)
     draw = ImageDraw.Draw(im)
     cx, cy = size[0] // 2, size[1] // 2
 
@@ -377,8 +396,8 @@ def generate_github_points(size=(300, 340), n_pts=900):
     codes = np.append(codes, [mpath.Path.LINETO, mpath.Path.CLOSEPOLY])
 
     fig, ax = plt.subplots(figsize=(size[0] / 100.0, size[1] / 100.0), dpi=100)
-    fig.patch.set_facecolor('black')
-    ax.set_facecolor('black')
+    fig.patch.set_facecolor("black")
+    ax.set_facecolor("black")
 
     scale = 10.8
     cx = size[0] / 2.0
@@ -387,11 +406,13 @@ def generate_github_points(size=(300, 340), n_pts=900):
     verts[:, 1] = (verts[:, 1] - 14.7) * scale + cy
 
     octo_path_scaled = mpath.Path(verts, codes)
-    patch = mpatches.PathPatch(octo_path_scaled, facecolor='white', edgecolor='white', lw=0.6)
+    patch = mpatches.PathPatch(
+        octo_path_scaled, facecolor="white", edgecolor="white", lw=0.6
+    )
     ax.add_patch(patch)
     ax.set_xlim(0, size[0])
     ax.set_ylim(size[1], 0)
-    ax.axis('off')
+    ax.axis("off")
     plt.subplots_adjust(left=0, right=1, top=1, bottom=0)
     fig.canvas.draw()
     rgba = np.asarray(fig.canvas.buffer_rgba())
@@ -400,10 +421,12 @@ def generate_github_points(size=(300, 340), n_pts=900):
     gh_mask = rgba[:, :, 0] > 128
     return sample_mask_points(gh_mask, n_pts=n_pts, edge_ratio=0.36, seed=42)
 
+
 def compute_optimal_transport(pts1, pts2):
     cost = np.linalg.norm(pts1[:, None, :] - pts2[None, :, :], axis=-1)
     _, col_ind = linear_sum_assignment(cost)
     return pts2[col_ind]
+
 
 def compute_intro_evenness(dot_coords, dot_groups, n_groups=60, grid_size=(300, 340)):
     bx, by = 6, 6
@@ -413,7 +436,12 @@ def compute_intro_evenness(dot_coords, dot_groups, n_groups=60, grid_size=(300, 
     devs = []
     for ix in range(bx):
         for iy in range(by):
-            in_tile = (xs >= ix * dx) & (xs < (ix + 1) * dx) & (ys >= iy * dy) & (ys < (iy + 1) * dy)
+            in_tile = (
+                (xs >= ix * dx)
+                & (xs < (ix + 1) * dx)
+                & (ys >= iy * dy)
+                & (ys < (iy + 1) * dy)
+            )
             tile_groups = dot_groups[in_tile]
             if len(tile_groups) > 40:
                 counts = np.bincount(tile_groups, minlength=n_groups)
@@ -422,11 +450,16 @@ def compute_intro_evenness(dot_coords, dot_groups, n_groups=60, grid_size=(300, 
                 devs.append(tv)
     return float(np.mean(devs)) if devs else 0.05
 
+
 def compute_straight_boundary_metric(dot_coords, dot_bands, grid_size=(300, 340)):
     band_map = np.full((grid_size[1], grid_size[0]), -1, dtype=int)
     for (x, y), b in zip(dot_coords.astype(int), dot_bands):
         band_map[y, x] = b
-    diff_x = (band_map[:, 1:] != band_map[:, :-1]) & (band_map[:, 1:] >= 0) & (band_map[:, :-1] >= 0)
+    diff_x = (
+        (band_map[:, 1:] != band_map[:, :-1])
+        & (band_map[:, 1:] >= 0)
+        & (band_map[:, :-1] >= 0)
+    )
     h_runs = []
     for row in diff_x:
         r = 0
@@ -443,7 +476,8 @@ def compute_straight_boundary_metric(dot_coords, dot_bands, grid_size=(300, 340)
     metric = np.sum([r for r in h_runs if r >= 20]) / max(1, np.sum(h_runs))
     return float(metric)
 
-def generate_banner(is_dark=True, photo_path='Sachinxcode-01.jpg'):
+
+def generate_banner(is_dark=True, photo_path="Sachinxcode-01.jpg"):
     if is_dark:
         portrait_hue = "#A78BFA"
         chrome_color = "#22D3EE"
@@ -473,7 +507,7 @@ def generate_banner(is_dark=True, photo_path='Sachinxcode-01.jpg'):
 
     # 1. Process Photo
     im = Image.open(photo_path)
-    im = ImageOps.exif_transpose(im).convert('RGB')
+    im = ImageOps.exif_transpose(im).convert("RGB")
     w, h = im.size
     target_aspect = 300.0 / 340.0
     new_w = int(h * target_aspect)
@@ -545,58 +579,82 @@ def generate_banner(is_dark=True, photo_path='Sachinxcode-01.jpg'):
 
     # Build SVG content
     svg_lines = []
-    svg_lines.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="610" viewBox="0 0 1180 610" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,\'Liberation Mono\',monospace" role="img" aria-label="Sachin K — profile.sh --live">')
-    svg_lines.append(f'<title>profile.sh --live</title>')
-    svg_lines.append(f'<desc>Animated Developer Banner for Sachin K</desc>')
-    svg_lines.append(f'<defs>')
-    svg_lines.append(f'  <clipPath id="winClip"><rect x="2" y="2" width="1176" height="606" rx="18"/></clipPath>')
-    svg_lines.append(f'  <clipPath id="profileClip"><rect x="44" y="92" width="384" height="476" rx="8"/></clipPath>')
-    svg_lines.append(f'</defs>')
+    svg_lines.append(
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="610" viewBox="0 0 1180 610" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,\'Liberation Mono\',monospace" role="img" aria-label="Sachin K — profile.sh --live">'
+    )
+    svg_lines.append(f"<title>profile.sh --live</title>")
+    svg_lines.append(f"<desc>Animated Developer Banner for Sachin K</desc>")
+    svg_lines.append(f"<defs>")
+    svg_lines.append(
+        f'  <clipPath id="winClip"><rect x="2" y="2" width="1176" height="606" rx="18"/></clipPath>'
+    )
+    svg_lines.append(
+        f'  <clipPath id="profileClip"><rect x="44" y="92" width="384" height="476" rx="8"/></clipPath>'
+    )
+    svg_lines.append(f"</defs>")
 
     # Window background & border
-    svg_lines.append(f'<rect x="2" y="2" width="1176" height="606" rx="18" fill="{card_bg}" stroke="{border_stroke}" stroke-width="1.5"/>')
+    svg_lines.append(
+        f'<rect x="2" y="2" width="1176" height="606" rx="18" fill="{card_bg}" stroke="{border_stroke}" stroke-width="1.5"/>'
+    )
     svg_lines.append(f'<g clip-path="url(#winClip)">')
-    svg_lines.append(f'  <rect x="2" y="2" width="1176" height="606" fill="{bg_color}"/>')
+    svg_lines.append(
+        f'  <rect x="2" y="2" width="1176" height="606" fill="{bg_color}"/>'
+    )
 
     # Terminal Title Bar
     svg_lines.append(f'  <rect x="2" y="2" width="1176" height="46" fill="{bar_bg}"/>')
-    svg_lines.append(f'  <line x1="2" y1="48" x2="1178" y2="48" stroke="{border_stroke}"/>')
+    svg_lines.append(
+        f'  <line x1="2" y1="48" x2="1178" y2="48" stroke="{border_stroke}"/>'
+    )
     svg_lines.append(f'  <circle cx="30" cy="25" r="5.5" fill="#ff5f56"/>')
     svg_lines.append(f'  <circle cx="50" cy="25" r="5.5" fill="#ffbd2e"/>')
     svg_lines.append(f'  <circle cx="70" cy="25" r="5.5" fill="#27c93f"/>')
-    svg_lines.append(f'  <text x="590" y="29" text-anchor="middle" font-size="12" fill="{text_sub}">kalinganavarsachin@gmail.com - % ./profile.sh --live</text>')
+    svg_lines.append(
+        f'  <text x="590" y="29" text-anchor="middle" font-size="12" fill="{text_sub}">kalinganavarsachin@gmail.com - % ./profile.sh --live</text>'
+    )
 
     # Left side (VISUAL.MAP)
-    svg_lines.append(f'  <text x="38" y="74" font-size="10" letter-spacing="3" fill="{text_sub}">VISUAL.MAP</text>')
-    svg_lines.append(f'  <text x="350" y="74" font-size="10" font-weight="700" letter-spacing="1" fill="{chrome_color}">[PROFILE.ID]</text>')
+    svg_lines.append(
+        f'  <text x="38" y="74" font-size="10" letter-spacing="3" fill="{text_sub}">VISUAL.MAP</text>'
+    )
+    svg_lines.append(
+        f'  <text x="350" y="74" font-size="10" font-weight="700" letter-spacing="1" fill="{chrome_color}">[PROFILE.ID]</text>'
+    )
 
     # Portrait Frame
-    svg_lines.append(f'  <rect x="36" y="84" width="400" height="492" rx="10" fill="{card_bg}" stroke="{border_stroke}" stroke-width="1.5"/>')
+    svg_lines.append(
+        f'  <rect x="36" y="84" width="400" height="492" rx="10" fill="{card_bg}" stroke="{border_stroke}" stroke-width="1.5"/>'
+    )
 
     # PORTRAIT RENDERING
     svg_lines.append(f'  <g clip-path="url(#profileClip)">')
-    svg_lines.append(f'    <g transform="translate(44,92) scale(1.280,1.400)" fill="{portrait_hue}" shape-rendering="crispEdges">')
+    svg_lines.append(
+        f'    <g transform="translate(44,92) scale(1.280,1.400)" fill="{portrait_hue}" shape-rendering="crispEdges">'
+    )
 
     # 1. INTRO ANIMATION LAYER (0s to 3.2s, 60 interleaved random groups)
     svg_lines.append(f'      <g id="intro-layer">')
     svg_lines.append(f'        <set attributeName="display" to="none" begin="3.2s"/>')
     for g_idx in range(60):
         g_mask = np.zeros_like(dither_bitmap)
-        in_grp = (intro_groups == g_idx)
+        in_grp = intro_groups == g_idx
         g_mask[dot_ys[in_grp].astype(int), dot_xs[in_grp].astype(int)] = 1
         runs = get_runs_from_bitmap(g_mask)
         if not runs:
             continue
         path_d = runs_to_svg_path(runs)
         stagger = 0.05 + (g_idx / 60.0) * 1.15
-        svg_lines.append(f'        <g opacity="0"><animate attributeName="opacity" values="0;1" dur="2.0s" begin="{stagger:.2f}s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/><path d="{path_d}"/></g>')
-    svg_lines.append(f'      </g>')
+        svg_lines.append(
+            f'        <g opacity="0"><animate attributeName="opacity" values="0;1" dur="2.0s" begin="{stagger:.2f}s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/><path d="{path_d}"/></g>'
+        )
+    svg_lines.append(f"      </g>")
 
     # 2. PORTRAIT LOOP LAYER (94 drift bands)
     svg_lines.append(f'      <g id="portrait-loop" opacity="0">')
     svg_lines.append(f'        <set attributeName="opacity" to="1" begin="3.2s"/>')
     for b_idx in range(94):
-        in_band = (dot_bands == b_idx)
+        in_band = dot_bands == b_idx
         if not np.any(in_band):
             continue
         b_mask = np.zeros_like(dither_bitmap)
@@ -613,8 +671,10 @@ def generate_banner(is_dark=True, photo_path='Sachinxcode-01.jpg'):
         trans_vals = f"0 0;0 0;{dx:.1f} {dy:.1f};{dx:.1f} {dy:.1f};{dx:.1f} {dy:.1f};{dx:.1f} {dy:.1f};{dx:.1f} {dy:.1f};{dx:.1f} {dy:.1f};{dx:.1f} {dy:.1f};{dx:.1f} {dy:.1f};0 0"
         op_vals = "1;1;0;0;0;0;0;0;0;0;1"
 
-        svg_lines.append(f'        <g><animateTransform attributeName="transform" type="translate" values="{trans_vals}" keyTimes="{kt_str}" dur="17.5s" begin="3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="{op_vals}" keyTimes="{kt_str}" dur="17.5s" begin="3.2s" repeatCount="indefinite"/><path d="{path_d}"/></g>')
-    svg_lines.append(f'      </g>')
+        svg_lines.append(
+            f'        <g><animateTransform attributeName="transform" type="translate" values="{trans_vals}" keyTimes="{kt_str}" dur="17.5s" begin="3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="{op_vals}" keyTimes="{kt_str}" dur="17.5s" begin="3.2s" repeatCount="indefinite"/><path d="{path_d}"/></g>'
+        )
+    svg_lines.append(f"      </g>")
 
     # 3. TRAVELLER LAYER (900 dots)
     svg_lines.append(f'      <g id="traveller-layer" fill="{portrait_hue}">')
@@ -627,26 +687,40 @@ def generate_banner(is_dark=True, photo_path='Sachinxcode-01.jpg'):
         x_vals = f"{x1};{x1};{x1};{x1};{x2};{x2};{x3};{x3};{x4};{x4};{x1}"
         y_vals = f"{y1};{y1};{y1};{y1};{y2};{y2};{y3};{y3};{y4};{y4};{y1}"
 
-        svg_lines.append(f'        <rect width="1.8" height="1.8" rx="0.3" x="{x1}" y="{y1}" opacity="0"><animate attributeName="x" values="{x_vals}" keyTimes="{kt_str}" dur="17.5s" begin="3.2s" repeatCount="indefinite"/><animate attributeName="y" values="{y_vals}" keyTimes="{kt_str}" dur="17.5s" begin="3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="{tr_op_vals}" keyTimes="{kt_str}" dur="17.5s" begin="3.2s" repeatCount="indefinite"/></rect>')
-    svg_lines.append(f'      </g>')
+        svg_lines.append(
+            f'        <rect width="1.8" height="1.8" rx="0.3" x="{x1}" y="{y1}" opacity="0"><animate attributeName="x" values="{x_vals}" keyTimes="{kt_str}" dur="17.5s" begin="3.2s" repeatCount="indefinite"/><animate attributeName="y" values="{y_vals}" keyTimes="{kt_str}" dur="17.5s" begin="3.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="{tr_op_vals}" keyTimes="{kt_str}" dur="17.5s" begin="3.2s" repeatCount="indefinite"/></rect>'
+        )
+    svg_lines.append(f"      </g>")
 
-    svg_lines.append(f'    </g>')
-    svg_lines.append(f'  </g>')
+    svg_lines.append(f"    </g>")
+    svg_lines.append(f"  </g>")
 
     # RIGHT TERMINAL PANEL: SYSTEM.INFO
     # Header & LIVE badge
-    svg_lines.append(f'  <g>')
-    svg_lines.append(f'    <text x="470" y="90" font-size="13" letter-spacing="3" fill="{text_sub}">SYSTEM.INFO</text>')
-    svg_lines.append(f'    <circle cx="1136" cy="86" r="3.5" fill="#EF4444"><animate attributeName="opacity" values="1;0.2;1" dur="2s" repeatCount="indefinite"/></circle>')
-    svg_lines.append(f'    <text x="1126" y="90" font-size="12" text-anchor="end" fill="#EF4444" font-weight="700">LIVE</text>')
-    svg_lines.append(f'  </g>')
+    svg_lines.append(f"  <g>")
+    svg_lines.append(
+        f'    <text x="470" y="90" font-size="13" letter-spacing="3" fill="{text_sub}">SYSTEM.INFO</text>'
+    )
+    svg_lines.append(
+        f'    <circle cx="1136" cy="86" r="3.5" fill="#EF4444"><animate attributeName="opacity" values="1;0.2;1" dur="2s" repeatCount="indefinite"/></circle>'
+    )
+    svg_lines.append(
+        f'    <text x="1126" y="90" font-size="12" text-anchor="end" fill="#EF4444" font-weight="700">LIVE</text>'
+    )
+    svg_lines.append(f"  </g>")
 
     # GitHub handle pill (Font size 14px)
-    svg_lines.append(f'  <g>')
-    svg_lines.append(f'    <rect x="470" y="116" width="160" height="24" rx="4" fill="{pill_bg}"/>')
-    svg_lines.append(f'    <text x="480" y="132" font-size="14" font-weight="700" fill="{pill_text}">@Sachinxcode-01</text>')
-    svg_lines.append(f'    <line x1="645" y1="128" x2="1125" y2="128" stroke="{border_stroke}"/>')
-    svg_lines.append(f'  </g>')
+    svg_lines.append(f"  <g>")
+    svg_lines.append(
+        f'    <rect x="470" y="116" width="160" height="24" rx="4" fill="{pill_bg}"/>'
+    )
+    svg_lines.append(
+        f'    <text x="480" y="132" font-size="14" font-weight="700" fill="{pill_text}">@Sachinxcode-01</text>'
+    )
+    svg_lines.append(
+        f'    <line x1="645" y1="128" x2="1125" y2="128" stroke="{border_stroke}"/>'
+    )
+    svg_lines.append(f"  </g>")
 
     # 16 Info Rows
     rows_data = [
@@ -663,7 +737,7 @@ def generate_banner(is_dark=True, photo_path='Sachinxcode-01.jpg'):
         ("Core.Infra", "Google Cloud, Vercel, Docker, GitHub Actions"),
         ("Grid.Mail", "kalinganavarsachin@gmail.com"),
         ("Grid.Portfolio", "Sachinxcode-01.github.io"),
-        ("Grid.LinkedIn", "in/sachin-k-5b6689322"),
+        ("Grid.LinkedIn", "in/sachinx08"),
         ("Grid.GitHub", "@Sachinxcode-01"),
         ("Grid.Facebook", "Sachin K"),
     ]
@@ -678,7 +752,9 @@ def generate_banner(is_dark=True, photo_path='Sachinxcode-01.jpg'):
         num_dots = max(4, TOTAL_WIDTH_CHARS - used_len)
         dots_str = "." * num_dots
 
-        esc_label = label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        esc_label = (
+            label.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        )
         esc_val = val.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
         svg_lines.append(
@@ -686,20 +762,22 @@ def generate_banner(is_dark=True, photo_path='Sachinxcode-01.jpg'):
             f'<tspan fill="{chrome_color}">{esc_label} </tspan>'
             f'<tspan fill="{leader_color}">{dots_str}</tspan>'
             f'<tspan fill="{text_val}" font-weight="600"> {esc_val}</tspan>'
-            f'</text>'
+            f"</text>"
         )
 
     # Outer border accent
-    svg_lines.append(f'</g>')
-    svg_lines.append(f'<rect x="3" y="3" width="1174" height="604" rx="17" fill="none" stroke="{accent_color}" stroke-width="1.8"/>')
-    svg_lines.append(f'</svg>')
+    svg_lines.append(f"</g>")
+    svg_lines.append(
+        f'<rect x="3" y="3" width="1174" height="604" rx="17" fill="none" stroke="{accent_color}" stroke-width="1.8"/>'
+    )
+    svg_lines.append(f"</svg>")
 
     content = "\n".join(svg_lines)
     filename = "dark.svg" if is_dark else "light.svg"
     with open(filename, "w", encoding="utf-8") as f:
         f.write(content)
 
-    file_size_kb = len(content.encode('utf-8')) / 1024.0
+    file_size_kb = len(content.encode("utf-8")) / 1024.0
 
     print(f"=== {filename.upper()} STATS ===")
     print(f"Total dots: {total_dots}")
@@ -708,7 +786,9 @@ def generate_banner(is_dark=True, photo_path='Sachinxcode-01.jpg'):
     print(f"Drift bands: 94, Noise sigma: 4.0")
     print(f"Straight-boundary metric: {sb_metric:.4f} (target: ~0.01)")
     print(f"Traveller dots: 900 (OT matched across Python, Dart, TypeScript, GitHub)")
-    print(f"Loop animation duration: 17.5s (Portrait: 3.0s, 4 Logos: 2.0s each, Transitions: 1.3s)")
+    print(
+        f"Loop animation duration: 17.5s (Portrait: 3.0s, 4 Logos: 2.0s each, Transitions: 1.3s)"
+    )
     print(f"File size: {file_size_kb:.1f} KB")
     print()
 
@@ -717,8 +797,9 @@ def generate_banner(is_dark=True, photo_path='Sachinxcode-01.jpg'):
         "dots": total_dots,
         "evenness": intro_evenness,
         "straight_boundary": sb_metric,
-        "file_size_kb": file_size_kb
+        "file_size_kb": file_size_kb,
     }
+
 
 if __name__ == "__main__":
     dark_res = generate_banner(is_dark=True)

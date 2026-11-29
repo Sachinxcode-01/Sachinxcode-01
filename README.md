@@ -578,7 +578,7 @@ I am actively open to collaborating on:
   <img src="https://img.shields.io/badge/Portfolio-0A101F?style=for-the-badge&logoColor=22D3EE&labelColor=0A101F&logo=safari" alt="Portfolio" />
 </a>
 &nbsp;&nbsp;
-<a href="https://www.linkedin.com/in/sachin-k-5b6689322/">
+<a href="https://www.linkedin.com/in/sachinx08/">
   <img src="https://img.shields.io/badge/LinkedIn-0A101F?style=for-the-badge&logoColor=22D3EE&labelColor=0A101F&logo=linkedin" alt="LinkedIn" />
 </a>
 &nbsp;&nbsp;
